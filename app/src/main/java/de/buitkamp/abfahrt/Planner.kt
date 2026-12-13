@@ -103,14 +103,11 @@ object Engine {
         val to = if (toWork) work else home
         val key = if (toWork) "route_work" else "route_home"
         var estimated = false
-        var route = prefs.route(key)
-        if (route == null) {
-            route = try {
-                Api.bikeRoute(from, to).also { prefs.saveRoute(key, it) }
-            } catch (e: Exception) {
-                estimated = true
-                Route(listOf(from, to))
-            }
+        val route: Route = prefs.route(key) ?: try {
+            Api.bikeRoute(from, to).also { prefs.saveRoute(key, it) }
+        } catch (e: Exception) {
+            estimated = true
+            Route(listOf(from, to))
         }
         val samples = route.samples(6)
         val fc = Api.weather(samples.map { it.pos })
